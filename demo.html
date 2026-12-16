@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<title>BloodLink v2 — Blood Bank Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+:root{--red:#e11d48;--red2:#be123c;--dark:#111827;--muted:#6b7280;--bg:#fff7f8;--card:#fff;--line:#f1d7dc;--green:#059669;--amber:#d97706;--blue:#2563eb}
+body{background:linear-gradient(180deg,#fff1f2,#fff 340px);color:var(--dark)}
+button,input,select{font:inherit} button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn{background:linear-gradient(135deg,var(--red),#f43f5e);color:#fff;box-shadow:0 8px 20px #e11d4833}.btn:hover{transform:translateY(-1px)}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--dark)} .small{padding:7px 11px;font-size:13px;border-radius:9px}
+input,select{width:100%;padding:12px 13px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;outline:none}input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #e11d4822}
+label{font-size:13px;font-weight:700;color:#374151;display:grid;gap:6px}
+#login{min-height:100vh;display:grid;grid-template-columns:1.15fr .85fr}
+.hero{padding:56px;background:radial-gradient(circle at 85% 15%,#fb7185 0 90px,transparent 91px),linear-gradient(145deg,#881337,#e11d48 55%,#fb7185);color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero:after{content:"🩸";position:absolute;font-size:260px;right:-30px;bottom:-70px;opacity:.16;transform:rotate(-12deg)}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.5px}.logo span{background:#fff;color:var(--red);padding:5px 9px;border-radius:10px;margin-right:8px}
+.hero h1{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-2px;margin:34px 0 18px;max-width:650px}.hero p{font-size:18px;line-height:1.6;max-width:560px;opacity:.94}
+.heroStats{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}.heroStats div{background:#ffffff22;border:1px solid #ffffff44;backdrop-filter:blur(8px);padding:16px 20px;border-radius:16px}.heroStats b{font-size:24px;display:block}
+.loginBox{padding:48px;display:flex;align-items:center}.loginCard{width:100%;max-width:460px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 24px 60px #88133718}
+.loginCard h2{font-size:30px;letter-spacing:-1px}.sub{color:var(--muted);margin:8px 0 22px;line-height:1.5}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.role{border:1.5px solid #e5e7eb;background:#fff;padding:14px 6px;text-align:center}.role i{font-style:normal;font-size:24px;display:block}.role.active{border-color:var(--red);background:#fff1f2;color:var(--red2)}
+.form{display:grid;gap:14px}.hint{background:#fff1f2;border:1px dashed #fda4af;padding:12px;border-radius:12px;font-size:13px;color:#881337;line-height:1.6}
+#app{display:none;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:#111827;color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+aside .logo{margin-bottom:34px}nav{display:grid;gap:8px}nav button{background:transparent;color:#d1d5db;text-align:left;padding:13px 14px}nav button.active,nav button:hover{background:#e11d48;color:#fff}
+.userBox{margin-top:auto;background:#1f2937;border-radius:16px;padding:15px;font-size:13px;line-height:1.5}.userBox b{font-size:15px}.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;background:#ffe4e6;color:#be123c}
+main{padding:28px;max-width:1440px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.top h2{font-size:32px;letter-spacing:-1px}.top p{color:var(--muted);margin-top:4px}
+.banner{background:linear-gradient(120deg,#881337,#e11d48 60%,#fb7185);color:#fff;border-radius:24px;padding:30px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative;margin-bottom:20px}
+.banner h3{font-size:32px;letter-spacing:-1px;max-width:560px}.banner p{opacity:.92;margin-top:8px}.drop{font-size:110px;filter:drop-shadow(0 18px 24px #0003)}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,1fr)}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #8813370d}
+.stat i{font-style:normal;font-size:26px}.stat b{font-size:34px;display:block;margin:8px 0 2px}.stat span{color:var(--muted);font-size:14px}
+.bloodGrid{grid-template-columns:repeat(4,1fr);margin:16px 0}.blood{text-align:center;cursor:pointer;transition:.2s}.blood:hover{transform:translateY(-3px);border-color:#fda4af}.blood .g{font-size:30px;font-weight:900;color:var(--red)}.blood b{font-size:22px}.blood span{color:var(--muted);display:block;font-size:13px}.bar{height:8px;background:#ffe4e6;border-radius:99px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#fb7185)}
+.two{grid-template-columns:1.35fr .85fr}.card h3{font-size:19px;margin-bottom:16px}
+.chart{display:flex;align-items:end;gap:14px;height:190px;padding-top:10px}.col{flex:1;text-align:center;color:var(--muted);font-size:12px}.col i{display:block;background:linear-gradient(180deg,#fb7185,var(--red));border-radius:10px 10px 3px 3px;margin:0 auto 8px;width:70%}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:12px 10px;border-bottom:1px solid #eee}td{padding:14px 10px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+.status{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}.Approved,.Completed,.Available{background:#d1fae5;color:#065f46}.Pending,.Scheduled{background:#fef3c7;color:#92400e}.Rejected,.Cancelled,.Low{background:#ffe4e6;color:#9f1239}
+.toolbar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}.toolbar input{flex:1;min-width:220px}.toolbar select{width:190px}
+.section{display:none}.section.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.modal{display:none;position:fixed;inset:0;background:#11182799;backdrop-filter:blur(4px);z-index:20;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalCard{background:#fff;width:100%;max-width:560px;border-radius:24px;padding:26px;max-height:92vh;overflow:auto}.modalCard h3{font-size:24px;margin-bottom:18px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#toast{position:fixed;right:22px;bottom:22px;background:#111827;color:#fff;padding:15px 18px;border-radius:14px;box-shadow:0 18px 40px #0004;opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s;z-index:50;max-width:360px}#toast.show{opacity:1;transform:none}
+.empty{text-align:center;color:var(--muted);padding:34px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:950px){#login{grid-template-columns:1fr}.hero{padding:34px}.loginBox{padding:24px}#app{grid-template-columns:1fr}aside{position:static;height:auto}nav{grid-template-columns:repeat(3,1fr)}.stats,.bloodGrid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}main{padding:18px}.drop{display:none}}
+@media(max-width:560px){.stats,.bloodGrid,.cols{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}}
+
+/* ===== v2-premium ===== */
+h1,h2,h3,.logo,.stat b,.blood .g{font-family:Sora,Inter,system-ui,sans-serif}
+body{background:radial-gradient(900px 420px at 85% -80px,#fecdd3,transparent 60%),radial-gradient(700px 380px at -120px 220px,#ffe4e6,transparent 55%),linear-gradient(180deg,#fff7f8,#fff 420px);transition:background .3s,color .3s}
+.card{border-radius:22px;box-shadow:0 14px 36px #88133714;transition:transform .22s,box-shadow .22s,border-color .22s;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 22px 44px #88133720;border-color:#fda4af}
+.btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#be123c,#e11d48 45%,#fb7185);transition:transform .18s,box-shadow .18s}
+.btn:hover{box-shadow:0 14px 28px #e11d4840}.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .55s}.btn:hover:after{transform:translateX(120%)}
+aside{background:linear-gradient(180deg,#1a050d,#111827 45%,#2a0a14);box-shadow:18px 0 44px #11182722}
+nav button{border-radius:13px;transition:.2s}nav button.active{background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 10px 22px #e11d4855;transform:translateX(3px)}
+.hero{background:radial-gradient(circle at 82% 12%,#fda4af88 0 110px,transparent 112px),radial-gradient(circle at 12% 88%,#ffffff33 0 80px,transparent 82px),linear-gradient(145deg,#4c0519,#881337 38%,#e11d48 72%,#fb7185);background-size:180% 180%;animation:heroShift 9s ease infinite alternate}
+@keyframes heroShift{from{background-position:0% 0%}to{background-position:90% 70%}}
+.hero h1{text-shadow:0 10px 34px #0003}.loginCard{border-radius:28px;box-shadow:0 34px 80px #8813372b;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.role{transition:.2s;border-radius:16px}.role:hover{transform:translateY(-3px);border-color:#fda4af}.role.active{box-shadow:0 12px 24px #e11d4826}
+.dropFloat{position:absolute;pointer-events:none;animation:floatUp linear infinite;opacity:.5;filter:drop-shadow(0 8px 12px #0003)}
+@keyframes floatUp{from{transform:translateY(30px) rotate(-8deg)}to{transform:translateY(-110vh) rotate(14deg)}}
+.ticker{background:#111827;color:#fff;border-radius:14px;overflow:hidden;margin-bottom:18px;display:flex;align-items:center;box-shadow:0 14px 30px #11182726}
+.ticker b{background:linear-gradient(135deg,#be123c,#f43f5e);padding:11px 16px;white-space:nowrap;z-index:1}
+.tickerTrack{white-space:nowrap;padding-left:18px;animation:tick 26s linear infinite;font-size:14px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-55%)}}
+.banner{background:linear-gradient(120deg,#4c0519,#881337 35%,#e11d48 70%,#fb7185);background-size:170% 170%;animation:heroShift 8s ease infinite alternate;box-shadow:0 24px 50px #88133738;padding:36px}
+.banner .drop{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-12px) rotate(-5deg)}}
+.ecg{width:min(430px,90%);height:44px;margin-top:18px}.ecg polyline{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:ecg 3.2s linear infinite;filter:drop-shadow(0 0 8px #fff)}
+@keyframes ecg{to{stroke-dashoffset:-900}}
+.miniFloat{position:absolute;background:#ffffff22;border:1px solid #ffffff55;backdrop-filter:blur(10px);border-radius:16px;padding:12px 15px;font-size:13px;animation:bob 3.4s ease-in-out infinite}
+.stat{overflow:hidden}.stat:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#be123c,#fb7185,#fda4af)}
+.stat i{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#ffe4e6,#fff1f2);box-shadow:inset 0 0 0 1px #fecdd3}
+.blood{overflow:hidden}.blood:before{content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#ffe4e6,transparent 70%);top:-55px;right:-45px}
+.blood .g{position:relative}.bar i{transition:width .8s cubic-bezier(.2,1,.3,1)}
+.chart .col i{transition:height .8s cubic-bezier(.2,1,.3,1);box-shadow:0 10px 18px #e11d4830}
+table tr{transition:background .15s}tbody tr:hover,tr:hover td{background:#fff7f8}
+.avatar{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;margin-right:10px;vertical-align:middle;background:linear-gradient(135deg,#be123c,#fb7185);box-shadow:0 8px 16px #e11d4833}
+.widgets{grid-template-columns:repeat(3,1fr);margin:16px 0}.chip{display:inline-block;padding:7px 12px;border-radius:999px;background:#ffe4e6;color:#9f1239;font-weight:800;margin:4px 4px 0 0;animation:pop .35s both}
+.chip.ok{background:#d1fae5;color:#065f46}.seg{display:flex;background:#fff1f2;border-radius:12px;padding:4px;gap:4px;margin:12px 0}.seg button{flex:1;background:transparent;color:#9f1239;padding:9px}.seg button.active{background:#fff;box-shadow:0 6px 14px #8813371c}
+.donutWrap{display:flex;align-items:center;gap:18px}.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:0 16px 32px #88133726;animation:spinIn .9s cubic-bezier(.2,1.3,.4,1)}
+.donut>div{width:82px;height:82px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:900;line-height:1.1}
+@keyframes spinIn{from{transform:rotate(-90deg) scale(.8);opacity:0}}
+.legend{font-size:13px;line-height:1.9;color:#4b5563}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.activity{margin-top:16px;border-top:1px solid #f3f4f6;padding-top:14px}.activity div{display:flex;gap:11px;padding:9px 0;font-size:14px;line-height:1.45}
+.activity span{width:11px;height:11px;border-radius:50%;background:#e11d48;margin-top:5px;flex:none;box-shadow:0 0 0 5px #ffe4e6}
+.calStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}.calDay{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;transition:.2s}.calDay:hover{transform:translateY(-3px);border-color:#fda4af}
+.calDay.active{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;box-shadow:0 14px 26px #e11d4840}.calDay b{font-size:21px;display:block}.calDay small{opacity:.75;text-transform:uppercase;letter-spacing:.6px}
+.donorCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.donorCard{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,#fff,#fff7f8);transition:.2s}.donorCard:hover{transform:translateY(-4px);box-shadow:0 18px 34px #8813371c}
+.iconBtn{position:relative;width:46px;height:46px;padding:0;display:grid;place-items:center;font-size:19px}.badge{position:absolute;top:-5px;right:-5px;background:#e11d48;color:#fff;border-radius:999px;min-width:21px;height:21px;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.globalSearch{width:230px!important;border-radius:999px!important;padding-left:18px!important}
+.modalCard{animation:pop .35s cubic-bezier(.2,1.4,.4,1);border-radius:26px}
+.confetti{position:fixed;top:-14px;z-index:99;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.15}}
+body.dark{background:radial-gradient(900px 420px at 85% -80px,#88133766,transparent 60%),#0b0f19;color:#f3f4f6}
+body.dark .card,body.dark .loginCard,body.dark .donorCard,body.dark .calDay{background:#141a2a;border-color:#26304a;color:#f3f4f6}
+body.dark .ghost,body.dark input,body.dark select{background:#1a2236;border-color:#2b3857;color:#f3f4f6}
+body.dark td{border-color:#232d47}body.dark tr:hover td{background:#1a2236}body.dark .sub,body.dark .stat span,body.dark .legend{color:#9ca3af}
+body.dark .donut>div{background:#141a2a}body.dark .seg{background:#1a2236}body.dark .seg button.active{background:#2b3857;color:#fff}
+body.dark .activity{border-color:#26304a}
+@media(max-width:1100px){.widgets{grid-template-columns:1fr}.globalSearch{display:none}.miniFloat{display:none}}
+@media(max-width:700px){.calStrip{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<section id="login">
+ <div class="hero"><div class="logo"><span>🩸</span>BloodLink</div><h1>Donate Blood.<br>Save Lives.</h1>
+ <p>A role-based Blood Bank Management System for donor registration, live blood inventory, hospital requests and donation appointments — built with Node.js, Express.js and MySQL.</p>
+ <div class="heroStats"><div><b id="hUnits">—</b>Total units</div><div><b id="hDonors">—</b>Registered donors</div><div><b>8</b>Blood groups</div></div></div>
+ <div class="loginBox"><div class="loginCard"><h2>Welcome back</h2><p class="sub">Choose your role and sign in to the demo. Everything you add, approve or update works instantly.</p>
+ <div class="roles" id="roles"></div>
+ <form class="form" id="loginForm"><label>Email<input id="email" type="email" required></label><label>Password<input id="password" type="password" required></label>
+ <div class="hint" id="hint"></div><button class="btn">Sign in to dashboard →</button></form>
+ <p class="sub" style="margin:18px 0 0;text-align:center">Demo mode • Data is saved in your browser</p></div></div>
+</section>
+
+<div id="app"><aside><div class="logo"><span>🩸</span>BloodLink</div><nav id="nav"></nav>
+<div class="userBox"><b id="uName"></b><br><span id="uEmail"></span><br><span class="pill" id="uRole"></span><br><br>
+<button class="ghost small" onclick="resetDemo()">Reset demo</button> <button class="btn small" onclick="logout()">Logout</button></div></aside>
+<main>
+ <div class="top"><div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Live blood stock, donors and requests at a glance.</p></div>
+ <div class="actions"><button class="ghost" onclick="openModal('requestModal')">＋ Request blood</button><button class="btn" onclick="openModal('donorModal')">＋ Register donor</button></div></div>
+
+ <div class="ticker"><b>🔴 LIVE</b><div class="tickerTrack" id="tickerTrack">Loading live blood bank updates…</div></div>
+<section class="section active" id="sec-dashboard">
+  <div class="banner"><div><span class="pill">Online Blood Bank Management System</span><h3>Your blood donation matters. Give today!</h3><p>One donation can save up to three lives. Check stock, find donors and fulfil urgent requests faster.</p></div><div class="drop">🩸</div></div>
+  <div class="grid stats" id="stats"></div><div class="grid bloodGrid" id="bloodGrid"></div>
+  <div class="grid two"><div class="card"><h3>📊 Blood units by group</h3><div class="chart" id="chart"></div></div>
+  <div class="card"><h3>⚠️ Needs attention</h3><div id="alerts"></div></div></div>
+  
+<div class="grid widgets">
+ <div class="card"><h3>🧬 Blood compatibility checker</h3>
+  <label>Blood group<select id="compatGroup"></select></label>
+  <div class="seg"><button id="segDonate" class="active" onclick="setCompatMode('donate')">Can donate to</button><button id="segReceive" onclick="setCompatMode('receive')">Can receive from</button></div>
+  <div id="compatResult"></div><p style="color:var(--muted);font-size:13px;margin-top:12px;line-height:1.6">O− is the universal donor. AB+ is the universal recipient.</p></div>
+ <div class="card"><h3>✅ Donation eligibility check</h3>
+  <div class="cols"><label>Age<input id="eligAge" type="number" value="24"></label><label>Weight (kg)<input id="eligWeight" type="number" value="62"></label></div>
+  <label style="margin-top:12px">Months since last donation<input id="eligMonths" type="number" value="4"></label>
+  <button class="btn" style="margin-top:14px;width:100%" onclick="checkEligibility()">Check eligibility</button><div id="eligResult" style="margin-top:12px"></div></div>
+ <div class="card"><h3>🍩 Stock share by group</h3><div class="donutWrap"><div class="donut" id="donut"><div id="donutCentre">—</div></div><div class="legend" id="donutLegend"></div></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Recent blood requests</h3><div id="recentRequests"></div></div>
+ </section>
+
+ <section class="section" id="sec-donors"><div class="card"><div class="toolbar"><input id="donorSearch" placeholder="🔍 Search donor by name, city or phone…" oninput="renderDonors()">
+ <select id="donorFilter" onchange="renderDonors()"><option value="">All blood groups</option></select><button class="btn" onclick="openModal('donorModal')">＋ Add donor</button></div><div id="donorTable"></div></div></section>
+
+ <section class="section" id="sec-inventory"><div class="grid bloodGrid" id="inventoryGrid" style="margin-top:0"></div>
+ <div class="card"><h3>How inventory works</h3><p style="color:var(--muted);line-height:1.7">Admins can add or remove units with the + / − buttons. When a blood request is approved, units are automatically deducted — and approval is blocked if stock is not enough. Groups with 5 or fewer units are marked <b>Low</b>.</p></div></section>
+
+ <section class="section" id="sec-requests"><div class="card"><div class="toolbar"><input id="reqSearch" placeholder="🔍 Search patient or hospital…" oninput="renderRequests()">
+ <select id="reqFilter" onchange="renderRequests()"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+ <button class="btn" onclick="openModal('requestModal')">＋ New request</button></div><div id="requestTable"></div></div></section>
+
+ <section class="section" id="sec-appointments"><div class="card"><div class="toolbar"><input id="apptSearch" placeholder="🔍 Search donor…" oninput="renderAppointments()">
+ <button class="btn" onclick="openModal('apptModal')">＋ Book appointment</button></div><div id="apptTable"></div></div></section>
+</main></div>
+
+<div class="modal" id="donorModal"><div class="modalCard"><h3>Register donor</h3><form class="form" id="donorForm"><div class="cols">
+<label>Full name<input name="name" required placeholder="e.g. Ananya Rao"></label><label>Blood group<select name="blood" class="bloodSelect"></select></label>
+<label>Age<input name="age" type="number" min="18" max="65" required></label><label>Gender<select name="gender"><option>Female</option><option>Male</option><option>Other</option></select></label>
+<label>Phone<input name="phone" required placeholder="9876543210"></label><label>City<input name="city" required placeholder="Mysuru"></label></div>
+<label>Last donation date<input name="last" type="date"></label><div class="actions"><button class="btn">Save donor</button><button type="button" class="ghost" onclick="closeModal('donorModal')">Cancel</button></div></form></div></div>
+
+<div class="modal" id="requestModal"><div class="modalCard"><h3>Request blood</h3><form class="form" id="requestForm"><div class="cols">
+<label>Patient name<input name="patient" required></label><label>Blood group<select name="blood" class="bloodSelect"></select></label>
+<label>Units needed<input name="units" type="number" min="1" max="20" value="1" required></label><label>Hospital<input name="hospital" required placeholder="City Hospital, Mysuru"></label></div>
+<label>Urgency<select name="urgency"><option>Normal</option><option>Urgent</option><option>Critical</option></select></label>
+<div class="actions"><button class="btn">Submit request</button><button type="button" class="ghost" onclick="closeModal('requestModal')">Cancel</button></div></form></div></div>
+
+<div class="modal" id="apptModal"><div class="modalCard"><h3>Book donation appointment</h3><form class="form" id="apptForm">
+<label>Donor<select name="donor" id="apptDonor"></select></label><div class="cols"><label>Date<input name="date" type="date" required></label>
+<label>Time<input name="time" type="time" value="10:00" required></label></div><label>Centre<select name="centre"><option>BloodLink Centre, Mysuru</option><option>City Hospital Blood Bank</option><option>NIE Campus Donation Camp</option></select></label>
+<div class="actions"><button class="btn">Book appointment</button><button type="button" class="ghost" onclick="closeModal('apptModal')">Cancel</button></div></form></div></div>
+<div id="toast"></div>
+<script>
+const GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+const USERS={admin:{name:"Prajwal Mallya",email:"admin@bloodlink.in",pass:"Admin@123",icon:"🛡️",label:"Admin"},
+donor:{name:"Ananya Rao",email:"donor@bloodlink.in",pass:"Donor@123",icon:"🩸",label:"Donor"},
+hospital:{name:"City Hospital Staff",email:"hospital@bloodlink.in",pass:"Hospital@123",icon:"🏥",label:"Hospital"}};
+const seed=()=>({inventory:{"A+":18,"A-":6,"B+":14,"B-":4,"AB+":9,"AB-":3,"O+":22,"O-":7},
+donors:[["Ananya Rao","O+",24,"Female","9876543210","Mysuru","2026-09-12"],["Rahul Shetty","B+",27,"Male","9876543211","Mysuru","2026-08-20"],["Priya Nair","A+",22,"Female","9876543212","Bengaluru","2026-10-05"],["Arjun Kumar","AB+",29,"Male","9876543213","Mysuru","2026-06-15"],["Sneha Patil","O-",25,"Female","9876543214","Hubballi","2026-11-01"],["Vikram Reddy","A-",31,"Male","9876543215","Mysuru","2026-07-28"]].map((d,i)=>({id:i+1,name:d[0],blood:d[1],age:d[2],gender:d[3],phone:d[4],city:d[5],last:d[6]})),
+requests:[{id:1,patient:"Ramesh Gowda",blood:"O+",units:2,hospital:"City Hospital, Mysuru",urgency:"Urgent",status:"Pending",date:"2026-12-16"},{id:2,patient:"Kavya Menon",blood:"B-",units:1,hospital:"Apollo Hospital",urgency:"Critical",status:"Pending",date:"2026-12-16"},{id:3,patient:"Imran Shaikh",blood:"A+",units:3,hospital:"City Hospital, Mysuru",urgency:"Normal",status:"Approved",date:"2026-12-15"}],
+appointments:[{id:1,donor:"Ananya Rao",blood:"O+",date:"2026-12-18",time:"10:00",centre:"BloodLink Centre, Mysuru",status:"Scheduled"},{id:2,donor:"Rahul Shetty",blood:"B+",date:"2026-12-19",time:"11:30",centre:"NIE Campus Donation Camp",status:"Scheduled"}]});
+let db=JSON.parse(localStorage.getItem("bloodlink")||"null")||seed(), role="admin", user=null;
+const $=id=>document.getElementById(id), save=()=>localStorage.setItem("bloodlink",JSON.stringify(db));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)};
+const eligible=d=>{if(!d.last)return true;return (Date.now()-new Date(d.last))/864e5>=90};
+function renderLogin(){$("roles").innerHTML=Object.entries(USERS).map(([k,u])=>`<button type="button" class="role ${k===role?'active':''}" onclick="pickRole('${k}')"><i>${u.icon}</i>${u.label}</button>`).join("");
+$("email").value=USERS[role].email;$("password").value=USERS[role].pass;$("hint").innerHTML=`<b>Demo ${USERS[role].label} login</b><br>${USERS[role].email} • ${USERS[role].pass}`;
+$("hUnits").textContent=Object.values(db.inventory).reduce((a,b)=>a+b,0);$("hDonors").textContent=db.donors.length}
+function pickRole(r){role=r;renderLogin()}
+$("loginForm").onsubmit=e=>{e.preventDefault();const u=USERS[role];
+if($("email").value.trim()!==u.email||$("password").value!==u.pass)return toast("❌ Wrong email or password for this role.");
+user={...u,role};$("login").style.display="none";$("app").style.display="grid";
+$("uName").textContent=u.name;$("uEmail").textContent=u.email;$("uRole").textContent=u.label;renderAll();toast(`✅ Welcome, ${u.name} (${u.label})`)};
+function logout(){location.reload()} function resetDemo(){db=seed();save();renderAll();renderLogin();toast("↺ Demo data reset to the original sample data.")}
+const PAGES=[["dashboard","▦ Dashboard","Live blood stock, donors and requests at a glance."],["donors","👥 Donors","Register donors and find eligible donors by blood group."],["inventory","🩸 Inventory","Track units for every blood group in real time."],["requests","📋 Requests","Hospital blood requests — approve to deduct stock automatically."],["appointments","📅 Appointments","Donation appointments at blood bank centres and camps."]];
+$("nav").innerHTML=PAGES.map(p=>`<button data-page="${p[0]}" onclick="go('${p[0]}')">${p[1]}</button>`).join("");
+function go(p){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$("sec-"+p).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+const page=PAGES.find(x=>x[0]===p);$("pageTitle").textContent=page[1].slice(2);$("pageSub").textContent=page[2]}
+document.querySelectorAll(".bloodSelect").forEach(s=>s.innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join(""));
+$("donorFilter").innerHTML='<option value="">All blood groups</option>'+GROUPS.map(g=>`<option>${g}</option>`).join("");
+function openModal(id){if(id==="apptModal")$("apptDonor").innerHTML=db.donors.map(d=>`<option value="${d.name}|${d.blood}">${d.name} (${d.blood})</option>`).join("");$(id).classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("open")});
+function bloodCards(el,controls){const max=Math.max(...Object.values(db.inventory),1);
+$(el).innerHTML=GROUPS.map(g=>{const n=db.inventory[g];return `<div class="card blood" onclick="filterDonors('${g}')"><div class="g">🩸 ${g}</div><b>${n}</b> <span style="display:inline">units</span>
+<span class="status ${n<=5?'Low':'Available'}">${n<=5?'Low stock':'Available'}</span><div class="bar"><i style="width:${n/max*100}%"></i></div>
+${controls?`<div class="actions" style="justify-content:center;margin-top:14px"><button class="ghost small" onclick="event.stopPropagation();changeStock('${g}',-1)">− Remove</button><button class="btn small" onclick="event.stopPropagation();changeStock('${g}',1)">+ Add unit</button></div>`:""}</div>`}).join("")}
+function filterDonors(g){go("donors");$("donorFilter").value=g;renderDonors()}
+function changeStock(g,d){if(user.role!=="admin")return toast("🔒 Only Admin can change inventory. Login as Admin to try it.");
+if(db.inventory[g]+d<0)return toast("⚠️ Stock cannot go below zero.");db.inventory[g]+=d;save();renderAll();toast(`🩸 ${g} stock is now ${db.inventory[g]} units.`)}
+function reqRows(list){if(!list.length)return '<div class="empty">No requests found.</div>';
+return `<table><tr><th>Patient</th><th>Group</th><th>Units</th><th>Hospital</th><th>Urgency</th><th>Status</th><th>Action</th></tr>${list.map(r=>`<tr>
+<td><b>${r.patient}</b><br><small style="color:#6b7280">${r.date}</small></td><td><b style="color:#e11d48">${r.blood}</b></td><td>${r.units}</td><td>${r.hospital}</td>
+<td>${r.urgency==="Critical"?"🔴":r.urgency==="Urgent"?"🟠":"🟢"} ${r.urgency}</td><td><span class="status ${r.status}">${r.status}</span></td>
+<td>${r.status==="Pending"?`<div class="actions"><button class="btn small" onclick="decide(${r.id},'Approved')">Approve</button><button class="ghost small" onclick="decide(${r.id},'Rejected')">Reject</button></div>`:"—"}</td></tr>`).join("")}</table>`}
+function decide(id,status){if(user.role==="donor")return toast("🔒 Donors cannot approve requests. Try Admin or Hospital login.");
+const r=db.requests.find(x=>x.id===id);
+if(status==="Approved"&&db.inventory[r.blood]<r.units)return toast(`⚠️ Not enough ${r.blood} stock (${db.inventory[r.blood]} available, ${r.units} needed).`);
+if(status==="Approved")db.inventory[r.blood]-=r.units;r.status=status;save();renderAll();
+toast(status==="Approved"?`✅ Approved — ${r.units} unit(s) of ${r.blood} issued to ${r.hospital}.`:"Request rejected.")}
+function renderDonors(){const q=($("donorSearch").value||"").toLowerCase(),f=$("donorFilter").value;
+const list=db.donors.filter(d=>(!f||d.blood===f)&&JSON.stringify(d).toLowerCase().includes(q));
+$("donorTable").innerHTML=list.length?`<table><tr><th>Donor</th><th>Group</th><th>Age / Gender</th><th>Contact</th><th>City</th><th>Eligibility</th><th></th></tr>${list.map(d=>`<tr>
+<td><b>${d.name}</b></td><td><b style="color:#e11d48">${d.blood}</b></td><td>${d.age} • ${d.gender}</td><td>${d.phone}</td><td>${d.city}</td>
+<td><span class="status ${eligible(d)?'Available':'Pending'}">${eligible(d)?'Eligible':'Wait 90 days'}</span></td>
+<td>${user&&user.role==="admin"?`<button class="ghost small" onclick="delDonor(${d.id})">Delete</button>`:""}</td></tr>`).join("")}</table>`:'<div class="empty">No donors match your search.</div>'}
+function delDonor(id){db.donors=db.donors.filter(d=>d.id!==id);save();renderAll();toast("Donor removed.")}
+function renderRequests(){const q=($("reqSearch").value||"").toLowerCase(),f=$("reqFilter").value;
+$("requestTable").innerHTML=reqRows(db.requests.filter(r=>(!f||r.status===f)&&JSON.stringify(r).toLowerCase().includes(q)))}
+function renderAppointments(){const q=($("apptSearch").value||"").toLowerCase();const list=db.appointments.filter(a=>JSON.stringify(a).toLowerCase().includes(q));
+$("apptTable").innerHTML=list.length?`<table><tr><th>Donor</th><th>Group</th><th>Date & time</th><th>Centre</th><th>Status</th><th>Action</th></tr>${list.map(a=>`<tr>
+<td><b>${a.donor}</b></td><td><b style="color:#e11d48">${a.blood}</b></td><td>${a.date} • ${a.time}</td><td>${a.centre}</td><td><span class="status ${a.status}">${a.status}</span></td>
+<td>${a.status==="Scheduled"?`<div class="actions"><button class="btn small" onclick="apptDone(${a.id})">Complete +1 unit</button><button class="ghost small" onclick="apptCancel(${a.id})">Cancel</button></div>`:"—"}</td></tr>`).join("")}</table>`:'<div class="empty">No appointments found.</div>'}
+function apptDone(id){const a=db.appointments.find(x=>x.id===id);a.status="Completed";db.inventory[a.blood]++;save();renderAll();toast(`✅ Donation completed — ${a.blood} stock increased by 1 unit.`)}
+function apptCancel(id){db.appointments.find(x=>x.id===id).status="Cancelled";save();renderAll();toast("Appointment cancelled.")}
+function renderAll(){const total=Object.values(db.inventory).reduce((a,b)=>a+b,0),pending=db.requests.filter(r=>r.status==="Pending").length;
+$("stats").innerHTML=[["🩸",total,"Total blood units"],["👥",db.donors.length,"Registered donors"],["📋",pending,"Pending requests"],["📅",db.appointments.filter(a=>a.status==="Scheduled").length,"Upcoming appointments"]]
+.map(s=>`<div class="card stat"><i>${s[0]}</i><b>${s[1]}</b><span>${s[2]}</span></div>`).join("");
+bloodCards("bloodGrid",false);bloodCards("inventoryGrid",true);
+const max=Math.max(...Object.values(db.inventory),1);
+$("chart").innerHTML=GROUPS.map(g=>`<div class="col"><b style="color:#111827">${db.inventory[g]}</b><i style="height:${Math.max(12,db.inventory[g]/max*135)}px"></i>${g}</div>`).join("");
+const low=GROUPS.filter(g=>db.inventory[g]<=5);
+$("alerts").innerHTML=(low.length?low.map(g=>`<p style="padding:11px 0;border-bottom:1px solid #f3f4f6">🩸 <b>${g}</b> is low — only <b>${db.inventory[g]} units</b> left.</p>`).join(""):"<p>All blood groups are well stocked. 🎉</p>")
++`<p style="padding-top:14px;color:#6b7280;line-height:1.6">${pending} request(s) are waiting for approval.</p><br><button class="btn small" onclick="go('requests')">Review requests →</button>`;
+$("recentRequests").innerHTML=reqRows(db.requests.slice(0,5));renderDonors();renderRequests();renderAppointments()}
+$("donorForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+db.donors.unshift({id:Date.now(),name:f.get("name"),blood:f.get("blood"),age:+f.get("age"),gender:f.get("gender"),phone:f.get("phone"),city:f.get("city"),last:f.get("last")});
+save();closeModal("donorModal");e.target.reset();renderAll();go("donors");toast("✅ Donor registered successfully.")};
+$("requestForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+db.requests.unshift({id:Date.now(),patient:f.get("patient"),blood:f.get("blood"),units:+f.get("units"),hospital:f.get("hospital"),urgency:f.get("urgency"),status:"Pending",date:new Date().toISOString().slice(0,10)});
+save();closeModal("requestModal");e.target.reset();renderAll();go("requests");toast("✅ Blood request submitted — status: Pending.")};
+$("apptForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),[donor,blood]=f.get("donor").split("|");
+db.appointments.unshift({id:Date.now(),donor,blood,date:f.get("date"),time:f.get("time"),centre:f.get("centre"),status:"Scheduled"});
+save();closeModal("apptModal");renderAll();go("appointments");toast("✅ Appointment booked successfully.")};
+renderLogin();go("dashboard");
+
+/* ===== v2 premium enhancements ===== */
+const COMPAT={"O-":["O-","O+","A-","A+","B-","B+","AB-","AB+"],"O+":["O+","A+","B+","AB+"],"A-":["A-","A+","AB-","AB+"],"A+":["A+","AB+"],"B-":["B-","B+","AB-","AB+"],"B+":["B+","AB+"],"AB-":["AB-","AB+"],"AB+":["AB+"]};
+let compatMode="donate", selectedCalDate="";
+function setCompatMode(m){compatMode=m;$("segDonate").classList.toggle("active",m==="donate");$("segReceive").classList.toggle("active",m==="receive");renderCompat()}
+function renderCompat(){const g=$("compatGroup").value||"O-";
+ const list=compatMode==="donate"?COMPAT[g]:GROUPS.filter(x=>COMPAT[x].includes(g));
+ $("compatResult").innerHTML=`<p style="font-size:14px;color:var(--muted)"><b style="color:#e11d48">${g}</b> ${compatMode==="donate"?"can donate to":"can receive from"} <b>${list.length}</b> group(s):</p>`+list.map((x,i)=>`<span class="chip ok" style="animation-delay:${i*60}ms">🩸 ${x}</span>`).join("")}
+function checkEligibility(){const age=+$("eligAge").value,w=+$("eligWeight").value,m=+$("eligMonths").value;const issues=[];
+ if(age<18||age>65)issues.push("age must be 18–65"); if(w<50)issues.push("weight should be at least 50 kg"); if(m<3)issues.push("wait at least 3 months between donations");
+ $("eligResult").innerHTML=issues.length?`<span class="status Low">Not yet eligible</span><p style="margin-top:9px;font-size:14px;line-height:1.6">Please note: ${issues.join("; ")}.</p>`
+ :`<span class="status Available">Eligible to donate 🎉</span><p style="margin-top:9px;font-size:14px;line-height:1.6">You can book an appointment and save up to 3 lives.</p><button class="btn small" style="margin-top:10px" onclick="openModal('apptModal')">Book appointment →</button>`;
+ if(!issues.length)confetti()}
+function confetti(){const colors=["#e11d48","#fb7185","#f59e0b","#059669","#2563eb","#a855f7"];
+ for(let i=0;i<70;i++){const s=document.createElement("span");s.className="confetti";const sz=6+Math.random()*8;
+ s.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz*0.55}px;background:${colors[i%colors.length]};animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*0.35}s`;
+ document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+function toggleDark(){document.body.classList.toggle("dark");localStorage.setItem("bloodlink-theme",document.body.classList.contains("dark")?"dark":"light");
+ const b=$("darkBtn");if(b)b.textContent=document.body.classList.contains("dark")?"☀️":"🌙"}
+function globalSearchGo(e){if(e.key!=="Enter")return;const q=e.target.value.trim();if(!q)return;go("donors");$("donorSearch").value=q;renderDonors();toast(`🔍 Showing donors matching “${q}”`)}
+function donorCardsView(){const q=($("donorSearch").value||"").toLowerCase(),f=$("donorFilter").value;
+ const list=db.donors.filter(d=>(!f||d.blood===f)&&JSON.stringify(d).toLowerCase().includes(q));
+ $("donorTable").innerHTML=list.length?`<div class="donorCards">${list.map(d=>`<div class="donorCard">
+ <span class="avatar" style="width:52px;height:52px;font-size:17px">${initials(d.name)}</span>
+ <h3 style="margin:12px 0 4px">${d.name}</h3><p style="color:var(--muted);font-size:14px;line-height:1.7">🩸 <b style="color:#e11d48">${d.blood}</b> • ${d.age} yrs • ${d.gender}<br>📍 ${d.city}<br>📞 ${d.phone}</p>
+ <p style="margin-top:12px"><span class="status ${eligible(d)?'Available':'Pending'}">${eligible(d)?'Eligible to donate':'Wait 90 days'}</span></p></div>`).join("")}</div>`
+ :'<div class="empty">No donors match your search.</div>'}
+const initials=n=>n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+function addAvatars(){document.querySelectorAll("#donorTable table tr").forEach((tr,i)=>{if(!i)return;const td=tr.cells[0];
+ if(td&&!td.querySelector(".avatar"))td.innerHTML=`<span class="avatar">${initials(td.textContent.trim())}</span>`+td.innerHTML})}
+function enhance(){
+ // ticker
+ const pending=db.requests.filter(r=>r.status==="Pending"),low=GROUPS.filter(g=>db.inventory[g]<=5);
+ const items=[...pending.map(r=>`📋 ${r.urgency} request: ${r.units} unit(s) of ${r.blood} for ${r.patient} at ${r.hospital}`),
+ ...low.map(g=>`⚠️ Low stock alert: ${g} has only ${db.inventory[g]} units left`),
+ "🩸 One donation can save up to three lives","📅 Donation camp this week at NIE Campus, Mysuru"];
+ $("tickerTrack").textContent=(items.join("   •   ")+"   •   ").repeat(2);
+ // donut
+ const colors=["#be123c","#f43f5e","#fb7185","#fda4af","#881337","#e11d48","#f59e0b","#7c2d12"];
+ const total=Object.values(db.inventory).reduce((a,b)=>a+b,0)||1;let acc=0;
+ const stops=GROUPS.map((g,i)=>{const from=acc/total*360;acc+=db.inventory[g];return `${colors[i]} ${from}deg ${acc/total*360}deg`}).join(",");
+ $("donut").style.background=`conic-gradient(${stops})`;
+ $("donutCentre").innerHTML=`${total}<br><small style="color:var(--muted)">units</small>`;
+ $("donutLegend").innerHTML=GROUPS.map((g,i)=>`<div><i style="background:${colors[i]}"></i>${g} — <b>${db.inventory[g]}</b> units</div>`).join("");
+ // activity feed under alerts
+ let act=$("activityFeed");
+ if(!act){act=document.createElement("div");act.id="activityFeed";act.className="activity";$("alerts").after(act)}
+ const feed=[...db.requests.slice(0,3).map(r=>[r.status==="Approved"?"✅":r.status==="Rejected"?"❌":"📋",`<b>${r.patient}</b> — ${r.units} unit(s) of ${r.blood} at ${r.hospital} (${r.status})`]),
+ ...db.appointments.filter(a=>a.status==="Scheduled").slice(0,2).map(a=>["📅",`<b>${a.donor}</b> donates ${a.blood} on ${a.date} at ${a.centre}`])];
+ act.innerHTML="<h3 style='font-size:16px;margin-bottom:6px'>Live activity</h3>"+feed.map(f=>`<div><span></span><p>${f[0]} ${f[1]}</p></div>`).join("");
+ // bell badge + count-up
+ const badge=$("bellBadge");if(badge){badge.textContent=pending.length;badge.style.display=pending.length?"grid":"none"}
+ document.querySelectorAll("#stats .stat b").forEach(el=>{const target=+el.textContent;if(!target)return;let cur=0;const step=Math.max(1,Math.round(target/28));
+  const iv=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(iv)}el.textContent=cur},24)});
+ addAvatars();renderCompat();
+}
+(function initPremium(){
+ if(localStorage.getItem("bloodlink-theme")==="dark")document.body.classList.add("dark");
+ // floating drops on login hero
+ const hero=document.querySelector(".hero");
+ for(let i=0;i<16;i++){const s=document.createElement("span");s.className="dropFloat";s.textContent="🩸";
+  s.style.cssText=`left:${Math.random()*96}%;bottom:-40px;font-size:${14+Math.random()*30}px;animation-duration:${7+Math.random()*8}s;animation-delay:${Math.random()*6}s`;hero.appendChild(s)}
+ // banner ECG + floating chips
+ const banner=document.querySelector(".banner");
+ const ecg=document.createElement("div");ecg.innerHTML='<svg class="ecg" viewBox="0 0 430 44" preserveAspectRatio="none"><polyline points="0,22 60,22 78,8 96,36 112,22 170,22 188,4 208,40 224,22 290,22 308,10 326,34 342,22 430,22"/></svg>';
+ banner.firstElementChild.appendChild(ecg);
+ [["🩸 O− universal donor","right:150px;top:24px"],["● Live stock synced","right:36px;bottom:24px"]].forEach(([t,style])=>{
+  const c=document.createElement("div");c.className="miniFloat";c.textContent=t;c.style.cssText=style;banner.appendChild(c)});
+ // top bar: search + bell + dark mode
+ const actions=document.querySelector(".top .actions");
+ const search=document.createElement("input");search.className="globalSearch";search.placeholder="🔍 Search donors…  (Enter)";search.onkeydown=globalSearchGo;
+ const bell=document.createElement("button");bell.className="ghost iconBtn";bell.innerHTML='🔔<span class="badge" id="bellBadge">0</span>';
+ bell.title="Pending requests";bell.onclick=()=>go("requests");
+ const dark=document.createElement("button");dark.className="ghost iconBtn";dark.id="darkBtn";dark.title="Dark mode";
+ dark.textContent=document.body.classList.contains("dark")?"☀️":"🌙";dark.onclick=toggleDark;
+ actions.prepend(search,bell,dark);
+ // donor view toggle
+ const toolbar=document.querySelector("#sec-donors .toolbar");
+ const cardsBtn=document.createElement("button");cardsBtn.className="ghost";cardsBtn.textContent="▦ Cards view";cardsBtn.onclick=donorCardsView;
+ const tableBtn=document.createElement("button");tableBtn.className="ghost";tableBtn.textContent="☰ Table view";tableBtn.onclick=()=>renderDonors();
+ toolbar.append(cardsBtn,tableBtn);
+ // appointment calendar strip (next 7 days)
+ const strip=document.createElement("div");strip.className="calStrip";
+ for(let i=0;i<7;i++){const d=new Date(Date.now()+i*864e5);const iso=d.toISOString().slice(0,10);
+  const b=document.createElement("button");b.className="calDay"+(i===1?" active":"");
+  b.innerHTML=`<small>${d.toLocaleDateString("en-IN",{weekday:"short"})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN",{month:"short"})}</small>`;
+  if(i===1)selectedCalDate=iso;
+  b.onclick=()=>{strip.querySelectorAll(".calDay").forEach(x=>x.classList.remove("active"));b.classList.add("active");selectedCalDate=iso;
+   toast(`📅 Selected ${d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})} — book an appointment for this day.`)};
+  strip.appendChild(b)}
+ $("sec-appointments").prepend(strip);
+ // compatibility select
+ $("compatGroup").innerHTML=GROUPS.map(g=>`<option ${g==="O-"?"selected":""}>${g}</option>`).join("");
+ $("compatGroup").onchange=renderCompat;renderCompat();
+ // wrap core renderers so premium widgets stay in sync
+ const _renderAll=renderAll;renderAll=function(){_renderAll();enhance()};
+ const _renderDonors=renderDonors;renderDonors=function(){_renderDonors();addAvatars()};
+ const _decide=decide;decide=function(id,status){_decide(id,status);if(status==="Approved")confetti()};
+ const _apptDone=apptDone;apptDone=function(id){_apptDone(id);confetti()};
+ const _openModal=openModal;openModal=function(id){_openModal(id);
+  if(id==="apptModal"&&selectedCalDate)document.querySelector('#apptForm input[name="date"]').value=selectedCalDate};
+})();
+
+/* ===== v3: UI <-> MySQL API wiring =====
+   Served from Express (http://localhost:5000): every action calls the REST API
+   and data is stored in MySQL. Opened as a file (demo.html): falls back to
+   browser localStorage demo mode automatically. */
+let apiMode=false, apiToken=localStorage.getItem("bloodlink-token")||"";
+const ROLE_LABEL={admin:"Admin",donor:"Donor",hospital:"Hospital"};
+async function api(path,opts={}){
+  const res=await fetch(path,{...opts,headers:{"Content-Type":"application/json",
+    ...(apiToken?{Authorization:"Bearer "+apiToken}:{}),...(opts.headers||{})}});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){if(res.status===401){apiToken="";localStorage.removeItem("bloodlink-token")}
+    throw new Error(data.message||("Request failed ("+res.status+")"))}
+  return data;
+}
+const d10=v=>v?String(v).slice(0,10):"";
+async function loadFromApi(){
+  const [dash,donors,requests,appointments]=await Promise.all([
+    api("/api/dashboard"),api("/api/donors"),api("/api/requests"),api("/api/appointments")]);
+  const inventory={};GROUPS.forEach(g=>inventory[g]=0);
+  (dash.inventory||[]).forEach(r=>inventory[r.blood_group]=Number(r.units));
+  db={inventory,
+    donors:(donors.donors||[]).map(d=>({id:d.id,name:d.name,blood:d.blood_group,age:Number(d.age),
+      gender:d.gender,phone:d.phone,city:d.city,last:d10(d.last_donation_date)})),
+    requests:(requests.requests||[]).map(r=>({id:r.id,patient:r.patient_name,blood:r.blood_group,
+      units:Number(r.units),hospital:r.hospital_name,urgency:r.urgency,status:r.status,date:d10(r.created_at)})),
+    appointments:(appointments.appointments||[]).map(a=>({id:a.id,donor:a.donor_name,blood:a.blood_group,
+      date:d10(a.appointment_date),time:String(a.appointment_time||"").slice(0,5),centre:a.centre,status:a.status}))};
+  renderAll();
+}
+async function refreshApi(msg){await loadFromApi();if(msg)toast(msg)}
+function setApiStatus(){
+  let el=$("apiStatus");
+  if(!el){el=document.createElement("div");el.id="apiStatus";el.className="hint";el.style.marginTop="14px";
+    document.querySelector(".loginCard").appendChild(el)}
+  el.innerHTML=apiMode
+    ?"🟢 <b>Connected to MySQL API</b> — login and all data save in the database."
+    :"🟡 <b>Demo mode</b> — data saves in this browser only. Run <b>npm start</b> and open localhost:5000 for MySQL mode.";
+}
+(async()=>{ // auto-detect backend
+  if(location.protocol.startsWith("http")){
+    try{const c=new AbortController();setTimeout(()=>c.abort(),2500);
+      const r=await fetch("/api/health",{signal:c.signal});apiMode=r.ok;
+    }catch(e){apiMode=false}
+  }
+  setApiStatus();
+})();
+
+/* --- login: real JWT auth in API mode, demo login otherwise --- */
+const _demoLogin=$("loginForm").onsubmit;
+$("loginForm").onsubmit=async e=>{
+  if(!apiMode)return _demoLogin(e);
+  e.preventDefault();
+  try{
+    const data=await api("/api/auth/login",{method:"POST",
+      body:JSON.stringify({email:$("email").value.trim(),password:$("password").value})});
+    apiToken=data.token;localStorage.setItem("bloodlink-token",apiToken);
+    role=data.user.role;
+    user={name:data.user.name,email:data.user.email,role,label:ROLE_LABEL[role]||role};
+    await loadFromApi();
+    $("login").style.display="none";$("app").style.display="grid";
+    $("uName").textContent=user.name;$("uEmail").textContent=user.email;$("uRole").textContent=user.label;
+    renderAll();toast(`✅ Welcome, ${user.name} (${user.label}) — data loaded from MySQL 🐬`);
+  }catch(err){toast("❌ "+err.message)}
+};
+const _logout=logout;
+logout=function(){apiToken="";localStorage.removeItem("bloodlink-token");_logout()};
+const _resetDemo=resetDemo;
+resetDemo=async function(){
+  if(!apiMode)return _resetDemo();
+  try{await refreshApi("↺ Reloaded latest data from MySQL.")}catch(err){toast("❌ "+err.message)}
+};
+
+/* --- forms --- */
+const _donorSubmit=$("donorForm").onsubmit;
+$("donorForm").onsubmit=async e=>{
+  if(!apiMode)return _donorSubmit(e);
+  e.preventDefault();const f=new FormData(e.target);
+  try{
+    await api("/api/donors",{method:"POST",body:JSON.stringify({
+      name:f.get("name"),bloodGroup:f.get("blood"),age:+f.get("age"),gender:f.get("gender"),
+      phone:f.get("phone"),city:f.get("city"),lastDonationDate:f.get("last")||null})});
+    closeModal("donorModal");e.target.reset();await refreshApi("✅ Donor saved in MySQL.");go("donors");
+  }catch(err){toast("❌ "+err.message)}
+};
+const _requestSubmit=$("requestForm").onsubmit;
+$("requestForm").onsubmit=async e=>{
+  if(!apiMode)return _requestSubmit(e);
+  e.preventDefault();const f=new FormData(e.target);
+  try{
+    await api("/api/requests",{method:"POST",body:JSON.stringify({
+      patientName:f.get("patient"),bloodGroup:f.get("blood"),units:+f.get("units"),
+      hospitalName:f.get("hospital"),urgency:f.get("urgency")})});
+    closeModal("requestModal");e.target.reset();
+    await refreshApi("✅ Blood request saved in MySQL — status: Pending.");go("requests");
+  }catch(err){toast("❌ "+err.message)}
+};
+const _openModalApi=openModal;
+openModal=function(id){
+  _openModalApi(id);
+  if(apiMode&&id==="apptModal"){ // use real donor IDs as option values
+    $("apptDonor").innerHTML=db.donors.map(d=>`<option value="${d.id}">${d.name} (${d.blood})</option>`).join("");
+  }
+};
+const _apptSubmit=$("apptForm").onsubmit;
+$("apptForm").onsubmit=async e=>{
+  if(!apiMode)return _apptSubmit(e);
+  e.preventDefault();const f=new FormData(e.target);
+  try{
+    await api("/api/appointments",{method:"POST",body:JSON.stringify({
+      donorId:+f.get("donor"),date:f.get("date"),time:f.get("time"),centre:f.get("centre")})});
+    closeModal("apptModal");await refreshApi("✅ Appointment saved in MySQL.");go("appointments");
+  }catch(err){toast("❌ "+err.message)}
+};
+
+/* --- actions --- */
+const _changeStock=changeStock;
+changeStock=async function(g,delta){
+  if(!apiMode)return _changeStock(g,delta);
+  try{
+    await api("/api/inventory/"+encodeURIComponent(g),{method:"PATCH",body:JSON.stringify({delta})});
+    await refreshApi(`🩸 ${g} stock updated in MySQL.`);
+  }catch(err){toast("❌ "+err.message)}
+};
+const _decideApi=decide;
+decide=async function(id,status){
+  if(!apiMode)return _decideApi(id,status);
+  try{
+    await api(`/api/requests/${id}/${status==="Approved"?"approve":"reject"}`,{method:"PATCH"});
+    await refreshApi(status==="Approved"
+      ?"✅ Approved — stock deducted in MySQL.":"Request rejected in MySQL.");
+    if(status==="Approved")confetti();
+  }catch(err){toast("❌ "+err.message)}
+};
+const _delDonor=delDonor;
+delDonor=async function(id){
+  if(!apiMode)return _delDonor(id);
+  try{await api("/api/donors/"+id,{method:"DELETE"});await refreshApi("Donor deleted from MySQL.")}
+  catch(err){toast("❌ "+err.message)}
+};
+const _apptDoneApi=apptDone;
+apptDone=async function(id){
+  if(!apiMode)return _apptDoneApi(id);
+  try{
+    const data=await api(`/api/appointments/${id}/complete`,{method:"PATCH"});
+    await refreshApi("✅ "+data.message);confetti();
+  }catch(err){toast("❌ "+err.message)}
+};
+const _apptCancel=apptCancel;
+apptCancel=async function(id){
+  if(!apiMode)return _apptCancel(id);
+  try{
+    await api(`/api/appointments/${id}/cancel`,{method:"PATCH"});
+    await refreshApi("Appointment cancelled in MySQL.");
+  }catch(err){toast("❌ "+err.message)}
+};
+</script></body></html>

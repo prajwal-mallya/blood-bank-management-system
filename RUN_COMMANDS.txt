@@ -1,0 +1,43 @@
+BLOOD BANK - RUN SEQUENCE (Docker MySQL, no old password needed)
+=================================================================
+First: open Docker Desktop and wait till it fully starts.
+Then extract the ZIP > open the folder in VS Code > terminal (Ctrl + `)
+
+STEP 1 - Create a fresh MySQL in Docker (password: Knight@123)
+docker run --name bloodbank-mysql -e MYSQL_ROOT_PASSWORD=Knight@123 -e MYSQL_DATABASE=blood_bank -p 3308:3306 -d mysql:8
+(Wait 30 seconds after this. If it says name already exists, run: docker start bloodbank-mysql)
+
+STEP 2
+npm install
+
+STEP 3
+Copy-Item .env.example .env
+
+STEP 4
+code .env
+(Delete everything in .env and paste exactly this, then Ctrl + S)
+
+PORT=5000
+DB_HOST=localhost
+DB_PORT=3308
+DB_USER=root
+DB_PASSWORD=Knight@123
+DB_NAME=blood_bank
+JWT_SECRET=bloodlink_secret_123
+JWT_EXPIRES_IN=7d
+
+STEP 5 - Create tables
+Get-Content database\schema.sql | docker exec -i bloodbank-mysql mysql -uroot -pKnight@123
+
+STEP 6
+npm run seed
+
+STEP 7
+npm start
+
+STEP 8
+Open in browser: http://localhost:5000
+Login: admin@bloodlink.in / Admin@123
+
+DONE. Stop server: Ctrl + C.
+Next time: docker start bloodbank-mysql, then npm start, then Step 8.

@@ -1,0 +1,2 @@
+const r=require('express').Router();const c=require('../controllers/requestController');const {protect,authorize}=require('../middleware/auth');
+r.use(protect);r.get('/',c.getRequests);r.post('/',authorize('admin','hospital'),c.createRequest);r.patch('/:id/approve',authorize('admin','hospital'),c.approveRequest);r.patch('/:id/reject',authorize('admin','hospital'),c.rejectRequest);module.exports=r;
